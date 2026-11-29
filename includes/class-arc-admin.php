@@ -107,14 +107,9 @@ class ARC_Admin {
         $redirect_id = isset( $_POST['redirect_id'] ) ? intval( $_POST['redirect_id'] ) : 0;
 
         if ( $redirect_id > 0 ) {
-            // Check if Rank Math Redirection class exists
-            if ( class_exists('RankMath\\Redirections\\Redirection') ) {
-                $updated = \RankMath\Redirections\Redirection::update(
-                    [
-                        'id' => $redirect_id,
-                        'status' => 'inactive',
-                    ]
-                );
+            // Usa l'API di Rank Math per cambiare stato
+            if ( class_exists( '\\RankMath\\Redirections\\DB' ) ) {
+                $updated = \RankMath\Redirections\DB::change_status( [ $redirect_id ], 'inactive' );
 
                 if ( $updated ) {
                     wp_redirect( admin_url( 'admin.php?page=arc-dashboard&message=redirect_deactivated' ) );
@@ -269,7 +264,8 @@ class ARC_Admin {
                                     // 1. Il suo 'hits' in Rank Math è 0
                                     // E
                                     // 2. Non è stato loggato dal nostro plugin
-                                    if ( $rm_redirect_hits === 0 && !isset($last_access_times[$redirect->url_from]) ) {
+                                    $redirect_path = ARC_Analyzer::normalize_path( $redirect->url_from );
+                                    if ( $rm_redirect_hits === 0 && !isset($last_access_times[$redirect_path]) ) {
                                         $analysis_status = 'Inutilizzato';
                                         $analysis_status_class = 'arc-badge-warning';
                                         if ($redirect->status === 'active') { // Mostra il pulsante solo se il redirect è attivo
@@ -282,7 +278,7 @@ class ARC_Admin {
                                         }
                                     }
 
-                                    $last_access = isset($last_access_times[$redirect->url_from]) ? $last_access_times[$redirect->url_from] : 'N/D';
+                                    $last_access = isset($last_access_times[$redirect_path]) ? $last_access_times[$redirect_path] : 'N/D';
                                     if ($last_access === 'N/D' && $rm_redirect_hits > 0) {
                                         $last_access = 'N/D (Hit RM: ' . esc_html($rm_redirect_hits) . ')';
                                     }

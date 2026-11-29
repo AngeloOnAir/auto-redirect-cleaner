@@ -19,7 +19,7 @@ It integrates natively with Rank Math through internal hooks to record every red
 
 ## Status
 
-Beta (0.5). Feedback and issues are welcome.
+Stable (0.5.0). Feedback and issues are welcome.
 
 ## Author
 

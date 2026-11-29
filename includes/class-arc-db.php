@@ -25,7 +25,7 @@ class ARC_DB {
             access_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
             user_agent varchar(255) DEFAULT '' NOT NULL,
             referrer varchar(2048) DEFAULT '' NOT NULL,
-            PRIMARY_KEY  (id),
+            PRIMARY KEY (id),
             KEY old_url (old_url(255))
         ) $charset_collate;";
 
@@ -97,6 +97,9 @@ class ARC_DB {
 
         // Sanitize order_by and order to prevent SQL injection
         $order_by = sanitize_sql_orderby($args['order_by']);
+        if ( false === $order_by ) {
+            $order_by = 'access_time';
+        }
         $order = (strtoupper($args['order']) === 'ASC') ? 'ASC' : 'DESC';
 
         $where_clauses = [];
@@ -143,7 +146,10 @@ class ARC_DB {
         $where_sql = count($where_clauses) > 0 ? ' WHERE ' . implode(' AND ', $where_clauses) : '';
 
         $query = "SELECT COUNT(id) FROM " . self::$table_name . $where_sql;
-        return (int) $wpdb->get_var( $wpdb->prepare($query, $query_params) );
+        if ( count( $query_params ) > 0 ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( $query, $query_params ) );
+        }
+        return (int) $wpdb->get_var( $query );
     }
 
     /**

@@ -23,8 +23,10 @@ Redirect hits are stored in a dedicated database table (`{prefix}arc_redirect_lo
 Each record contains the requested URL, the destination URL, the HTTP status code, the
 timestamp, the user agent and the referrer. No IP addresses are stored.
 
-Logged data is kept according to the retention setting (90 days by default).
-The table is removed on uninstall.
+Logged data is kept according to the retention setting (90 days by default; `0` keeps it
+forever), enforced by a daily scheduled cleanup that also runs when the setting changes.
+Bot and monitoring requests are logged by default and can be excluded from the settings.
+The table, the options and the scheduled job are removed on uninstall.
 
 ## Development
 

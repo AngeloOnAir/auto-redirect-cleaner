@@ -77,16 +77,18 @@ if ( ! defined( 'ARC_REDIRECT_LOG_TABLE' ) ) {
 
 // Load the plugin classes.
 require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-db.php';
+require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-settings.php';
 require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-admin.php';
 require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-logger.php';
 require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-analyzer.php';
 
 /**
- * Creates the redirect log table for the current site.
+ * Creates the redirect log table and schedules maintenance for the current site.
  */
-function arc_create_log_table_for_current_site() {
+function arc_setup_current_site() {
 	ARC_DB::init();
 	ARC_DB::create_log_table();
+	ARC_Settings::schedule_maintenance();
 
 	update_option( 'arc_db_version', ARC_DB_VERSION );
 }
@@ -95,7 +97,7 @@ function arc_create_log_table_for_current_site() {
  * Runs on plugin activation.
  *
  * Creates the redirect log table and stores the schema version. On a network
- * activation the table is created for every existing site.
+ * activation the setup runs for every existing site.
  *
  * @param bool $network_wide Whether the plugin is being activated network-wide.
  */
@@ -110,16 +112,45 @@ function arc_activate( $network_wide = false ) {
 
 		foreach ( $site_ids as $site_id ) {
 			switch_to_blog( (int) $site_id );
-			arc_create_log_table_for_current_site();
+			arc_setup_current_site();
 			restore_current_blog();
 		}
 
 		return;
 	}
 
-	arc_create_log_table_for_current_site();
+	arc_setup_current_site();
 }
 register_activation_hook( ARC_PLUGIN_FILE, 'arc_activate' );
+
+/**
+ * Runs on plugin deactivation.
+ *
+ * Removes the scheduled maintenance job for every affected site.
+ *
+ * @param bool $network_wide Whether the plugin is being deactivated network-wide.
+ */
+function arc_deactivate( $network_wide = false ) {
+	if ( is_multisite() && $network_wide ) {
+		$site_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			ARC_Settings::clear_maintenance();
+			restore_current_blog();
+		}
+
+		return;
+	}
+
+	ARC_Settings::clear_maintenance();
+}
+register_deactivation_hook( ARC_PLUGIN_FILE, 'arc_deactivate' );
 
 /**
  * Creates the redirect log table for a newly initialized multisite site.
@@ -128,7 +159,7 @@ register_activation_hook( ARC_PLUGIN_FILE, 'arc_activate' );
  */
 function arc_initialize_site( $site ) {
 	switch_to_blog( (int) $site->blog_id );
-	arc_create_log_table_for_current_site();
+	arc_setup_current_site();
 	restore_current_blog();
 }
 add_action( 'wp_initialize_site', 'arc_initialize_site', 20 );
@@ -136,15 +167,19 @@ add_action( 'wp_initialize_site', 'arc_initialize_site', 20 );
 /**
  * Runs on plugin uninstall.
  *
- * Drops the redirect log table.
+ * Drops the redirect log table and removes every plugin option.
  */
 function arc_uninstall() {
 	ARC_DB::init();
 	ARC_DB::drop_log_table();
 
+	ARC_Settings::clear_maintenance();
+
 	delete_option( 'arc_db_version' );
 	delete_option( 'arc_db_needs_path_backfill' );
 	delete_option( 'arc_db_backfill_cursor' );
+	delete_option( ARC_Settings::OPTION_RETENTION );
+	delete_option( ARC_Settings::OPTION_LOG_BOTS );
 	delete_transient( 'arc_db_backfill_lock' );
 }
 register_uninstall_hook( ARC_PLUGIN_FILE, 'arc_uninstall' );
@@ -155,6 +190,7 @@ register_uninstall_hook( ARC_PLUGIN_FILE, 'arc_uninstall' );
 function arc_init() {
 	ARC_DB::init();
 	ARC_DB::maybe_upgrade();
+	ARC_Settings::init();
 
 	load_plugin_textdomain( 'auto-redirect-cleaner', false, dirname( plugin_basename( ARC_PLUGIN_FILE ) ) . '/languages' );
 

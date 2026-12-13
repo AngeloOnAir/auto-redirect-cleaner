@@ -136,9 +136,7 @@ class ARC_Logger {
 	 * @return bool
 	 */
 	private function should_log_bots() {
-		$log_bots = (bool) get_option( 'arc_log_bots', true );
-
-		return (bool) apply_filters( 'arc_should_log_bots', $log_bots );
+		return (bool) apply_filters( 'arc_should_log_bots', ARC_Settings::should_log_bots() );
 	}
 
 	/**

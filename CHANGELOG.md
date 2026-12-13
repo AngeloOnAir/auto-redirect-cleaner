@@ -21,12 +21,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Analysis now considers every source of a redirection, not just the first one.
 - `ARC_Analyzer::utc_to_local()` converts plugin dates (stored in UTC) to the site timezone.
 - `arc_rank_math_redirects_limit` filter to raise the number of redirections loaded for analysis.
+- Settings API options for the log retention window (`arc_retention_days`, 90 days by default, `0` keeps logs forever) and bot logging (`arc_log_bots`).
+- Daily scheduled maintenance (`arc_daily_maintenance`) that purges expired log entries, also triggered when the retention setting changes.
+- Network-wide activation, deactivation and new-site handling for the scheduled job.
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
 - Minimum requirements raised to WordPress 6.5 and PHP 7.4.
 - Activation now stores the database schema version and handles network activation.
-- Uninstall removes the `arc_db_version` option and the backfill options.
+- Uninstall removes the `arc_db_version` option, the backfill options and the settings.
 - Source files reformatted according to the WordPress Coding Standards (tabs, spacing, array syntax).
 - Log timestamps are now stored in UTC and compared against `UTC_TIMESTAMP()`.
 - Log inserts truncate URLs and user agents to the column length and always populate the normalized path.
@@ -35,6 +38,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Existing rows keep their original timestamps; the path backfill runs in small batches and continues via a scheduled event.
 - The logger only records 3xx responses, resets its state on every request and sanitizes host, request URI, user agent and referrer before storing them.
 - 410/451 responses are not recorded as redirect hits, because Rank Math returns them before the redirect filter runs.
+- Bot filtering now reads its preference from the settings layer instead of a hard-coded option lookup.
 - Unused redirects are now detected against the whole log (grouped by normalized path) instead of the 1,000 oldest entries.
 - Wildcard-style sources are matched with Rank Math's own comparison rules, falling back to a local implementation when the plugin is not loaded.
 - "Most/least accessed" statistics group by normalized path instead of the full logged URL.

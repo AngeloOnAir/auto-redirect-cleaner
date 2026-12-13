@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: PHP lint (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - '7.4'
+          - '8.0'
+          - '8.1'
+          - '8.2'
+          - '8.3'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Lint PHP files
+        run: find . -path ./.git -prune -o -path ./vendor -prune -o -type f -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+
+  coding-standards:
+    name: Coding standards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run PHPCS
+        run: composer phpcs
+
+  translations:
+    name: Translation template
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP and WP-CLI
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: wp-cli
+          coverage: none
+
+      - name: Regenerate the POT file
+        run: |
+          wp i18n make-pot . /tmp/auto-redirect-cleaner.pot \
+            --domain=auto-redirect-cleaner \
+            --exclude=vendor,node_modules,.git,.github \
+            --skip-js \
+            --headers='{"Report-Msgid-Bugs-To":"https://github.com/AngeloOnAir/auto-redirect-cleaner/issues"}'
+
+      - name: Check the POT file is up to date
+        run: |
+          sed -i '/^"POT-Creation-Date:/d' languages/auto-redirect-cleaner.pot /tmp/auto-redirect-cleaner.pot
+          diff -u languages/auto-redirect-cleaner.pot /tmp/auto-redirect-cleaner.pot

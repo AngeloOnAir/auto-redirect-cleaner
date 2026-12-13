@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Auto Redirect Cleaner
  * Plugin URI: https://github.com/AngeloOnAir/auto-redirect-cleaner
- * Description: Analizza e ottimizza i redirect gestiti da Rank Math.
+ * Description: Analyze and optimize the redirects managed by Rank Math.
  * Version: 0.5.0
  * Requires at least: 6.5
  * Requires PHP: 7.4

@@ -26,9 +26,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Network-wide activation, deactivation and new-site handling for the scheduled job.
 - Settings screen with the retention window and bot logging options.
 - Dedicated `assets/admin.css` and `assets/admin.js`, enqueued only on the plugin screens.
+- Translation template (`languages/auto-redirect-cleaner.pot`) with the GitHub issue tracker as the bug-report address.
+- GitHub Actions CI: PHP lint matrix (7.4–8.3), PHPCS and a check that the POT file is up to date.
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
+- The plugin header description is now in English, matching the interface.
 - Minimum requirements raised to WordPress 6.5 and PHP 7.4.
 - Activation now stores the database schema version and handles network activation.
 - Uninstall removes the `arc_db_version` option, the backfill options and the settings.

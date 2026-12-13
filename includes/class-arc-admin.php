@@ -776,7 +776,7 @@ class ARC_Admin {
 				esc_html( (string) $row->old_url ),
 				esc_html(
 					sprintf(
-						/* translators: %s: number of hits. */
+						/* translators: %s: number of redirect hits. */
 						_n( '%s hit', '%s hits', (int) $row->access_count, 'auto-redirect-cleaner' ),
 						number_format_i18n( (int) $row->access_count )
 					)
@@ -822,7 +822,7 @@ class ARC_Admin {
 			'<div class="tablenav bottom"><div class="tablenav-pages"><span class="displaying-num">%1$s</span>%2$s</div></div>',
 			esc_html(
 				sprintf(
-					/* translators: %s: number of logged hits. */
+					/* translators: %s: number of redirect hits. */
 					_n( '%s hit', '%s hits', $total, 'auto-redirect-cleaner' ),
 					number_format_i18n( $total )
 				)

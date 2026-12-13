@@ -1,5 +1,7 @@
 # Auto Redirect Cleaner
 
+[![CI](https://github.com/AngeloOnAir/auto-redirect-cleaner/actions/workflows/ci.yml/badge.svg)](https://github.com/AngeloOnAir/auto-redirect-cleaner/actions/workflows/ci.yml)
+
 WordPress plugin that analyzes and optimizes the redirects managed by [Rank Math](https://rankmath.com/).
 
 It integrates natively with Rank Math through internal hooks to record every redirect "hit" in real time, then provides a dashboard to identify unused redirects, highlight redirects to the homepage, show statistics, Top 5 most used redirects, and a log with URL, HTTP code, referrer and user agent, with CSV export.
@@ -51,6 +53,28 @@ those annotations and reports the full, unfiltered list.
 
 The plugin targets WordPress 6.5+ and PHP 7.4+. The coding standards are checked
 against the `WordPress` ruleset plus `PHPCompatibilityWP` for PHP 7.4.
+
+### Translations
+
+The `.pot` template lives in `languages/` and is verified in CI. Regenerate it
+after adding or changing strings (WP-CLI 2.11+):
+
+```bash
+wp i18n make-pot . languages/auto-redirect-cleaner.pot \
+  --domain=auto-redirect-cleaner \
+  --exclude=vendor,node_modules,.git,.github \
+  --skip-js \
+  --headers='{"Report-Msgid-Bugs-To":"https://github.com/AngeloOnAir/auto-redirect-cleaner/issues"}'
+```
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull
+request:
+
+- `php -l` on PHP 7.4, 8.0, 8.1, 8.2 and 8.3;
+- `composer phpcs`;
+- a check that `languages/auto-redirect-cleaner.pot` is up to date.
 
 ## Status
 

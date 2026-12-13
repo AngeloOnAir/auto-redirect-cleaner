@@ -170,7 +170,7 @@ class ARC_Admin {
 		$search_query = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 
 		// Recupera i dati dall'analizzatore
-		$analysis_results         = $this->analyzer->analyze_redirects( 1000, $search_query );
+		$analysis_results         = $this->analyzer->analyze_redirects( $search_query );
 		$rank_math_redirects      = $analysis_results['rank_math_redirects'];
 		$unused_redirects         = $analysis_results['unused_redirects'];
 		$homepage_redirects       = $analysis_results['homepage_redirects'];
@@ -286,7 +286,7 @@ class ARC_Admin {
 									// E
 									// 2. Non è stato loggato dal nostro plugin
 									$redirect_path = ARC_Analyzer::normalize_path( $redirect->url_from );
-									if ( $rm_redirect_hits === 0 && ! isset( $last_access_times[ $redirect_path ] ) ) {
+									if ( $rm_redirect_hits === 0 && empty( $last_access_times[ $redirect_path ] ) ) {
 										$analysis_status       = 'Inutilizzato';
 										$analysis_status_class = 'arc-badge-warning';
 										if ( $redirect->status === 'active' ) { // Mostra il pulsante solo se il redirect è attivo
@@ -299,7 +299,7 @@ class ARC_Admin {
 										}
 									}
 
-									$last_access = isset( $last_access_times[ $redirect_path ] ) ? $last_access_times[ $redirect_path ] : 'N/D';
+									$last_access = ! empty( $last_access_times[ $redirect_path ] ) ? ARC_Analyzer::utc_to_local( $last_access_times[ $redirect_path ] ) : 'N/D';
 									if ( $last_access === 'N/D' && $rm_redirect_hits > 0 ) {
 										$last_access = 'N/D (Hit RM: ' . esc_html( $rm_redirect_hits ) . ')';
 									}

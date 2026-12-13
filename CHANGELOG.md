@@ -18,6 +18,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Redirect logging now relies only on the documented `rank_math/redirection/add_query_string` filter plus `wp_redirect`, removing false positives from the undocumented `redirection_match` filter.
 - `arc_after_log_redirect`, `arc_should_log_bots` and `arc_is_bot` extension hooks.
 - Optional bot filtering (`arc_log_bots` option, enabled by default to match Rank Math hit counting).
+- Analysis now considers every source of a redirection, not just the first one.
+- `ARC_Analyzer::utc_to_local()` converts plugin dates (stored in UTC) to the site timezone.
+- `arc_rank_math_redirects_limit` filter to raise the number of redirections loaded for analysis.
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
@@ -32,10 +35,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Existing rows keep their original timestamps; the path backfill runs in small batches and continues via a scheduled event.
 - The logger only records 3xx responses, resets its state on every request and sanitizes host, request URI, user agent and referrer before storing them.
 - 410/451 responses are not recorded as redirect hits, because Rank Math returns them before the redirect filter runs.
+- Unused redirects are now detected against the whole log (grouped by normalized path) instead of the 1,000 oldest entries.
+- Wildcard-style sources are matched with Rank Math's own comparison rules, falling back to a local implementation when the plugin is not loaded.
+- "Most/least accessed" statistics group by normalized path instead of the full logged URL.
 
 ### Fixed
 - Schema no longer relies on `datetime DEFAULT CURRENT_TIMESTAMP` (unsupported before MySQL 5.6.5).
 - The `old_url` index prefix no longer risks exceeding the 767-byte limit on older MySQL/InnoDB versions.
+- Homepage redirect detection now handles relative targets, query strings and trailing slashes.
+- Plugin last-access dates are converted from UTC before display, instead of being shown as raw UTC.
 
 ### Removed
 - Dead code: `ARC_DB::get_last_access_time_for_url()`, `ARC_Analyzer::get_logged_redirects()`, the unused `ARC_Analyzer` constructor and the unused `$unused_urls` variable.

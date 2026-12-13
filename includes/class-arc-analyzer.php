@@ -21,11 +21,7 @@ class ARC_Analyzer {
 	 * Normalizza un URL al suo path con slash finale.
 	 */
 	public static function normalize_path( $url ) {
-		$path = wp_parse_url( $url, PHP_URL_PATH );
-		if ( ! is_string( $path ) || $path === '' ) {
-			$path = (string) $url;
-		}
-		return trailingslashit( '/' . ltrim( $path, '/' ) );
+		return ARC_DB::normalize_path( $url );
 	}
 
 	/**

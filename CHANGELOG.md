@@ -9,15 +9,28 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - GPL-2.0 license file and complete plugin header (License, License URI, Text Domain, Domain Path, Plugin URI).
 - Composer tooling with WordPress Coding Standards, PHPCompatibilityWP and PHPUnit.
 - Coding standards configuration, with temporary per-file suppressions for the legacy classes, to be removed as each class is refactored.
-- `ARC_DB_VERSION` constant, independent from the plugin version.
-- `ARC_PLUGIN_FILE` constant.
+- `ARC_PLUGIN_FILE` constant and `ARC_DB_VERSION`, independent from the plugin version.
+- Normalized `path` column with an index, for reliable grouping and matching of logged redirects.
+- Index on `access_time` and migration runner based on `ARC_DB_VERSION` with a resumable, time-boxed path backfill.
+- Table creation for every site on network activation and for newly initialized multisite sites.
+- Database helpers: `get_last_access_map()`, `get_path_stats()`, `get_logs_batch()`, `delete_many()` and `purge_older_than()`.
+- Self-healing table check on admin requests.
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
 - Minimum requirements raised to WordPress 6.5 and PHP 7.4.
-- Activation now stores the database schema version.
-- Uninstall now removes the `arc_db_version` option.
+- Activation now stores the database schema version and handles network activation.
+- Uninstall removes the `arc_db_version` option and the backfill options.
 - Source files reformatted according to the WordPress Coding Standards (tabs, spacing, array syntax).
+- Log timestamps are now stored in UTC and compared against `UTC_TIMESTAMP()`.
+- Log inserts truncate URLs and user agents to the column length and always populate the normalized path.
+- Query ordering uses an explicit allow-list instead of `sanitize_sql_orderby()`.
+- `ARC_Analyzer::normalize_path()` now delegates to the database layer, so there is a single normalization implementation.
+- Existing rows keep their original timestamps; the path backfill runs in small batches and continues via a scheduled event.
+
+### Fixed
+- Schema no longer relies on `datetime DEFAULT CURRENT_TIMESTAMP` (unsupported before MySQL 5.6.5).
+- The `old_url` index prefix no longer risks exceeding the 767-byte limit on older MySQL/InnoDB versions.
 
 ### Removed
 - Dead code: `ARC_DB::get_last_access_time_for_url()`, `ARC_Analyzer::get_logged_redirects()`, the unused `ARC_Analyzer` constructor and the unused `$unused_urls` variable.

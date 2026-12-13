@@ -1,62 +1,127 @@
 <?php
 /**
  * Plugin Name: Auto Redirect Cleaner
+ * Plugin URI: https://github.com/AngeloOnAir/auto-redirect-cleaner
  * Description: Analizza e ottimizza i redirect gestiti da Rank Math.
  * Version: 0.5.0
+ * Requires at least: 6.5
+ * Requires PHP: 7.4
  * Requires Plugins: seo-by-rank-math
- * Requires at least: 6.0
- * Requires PHP: 7.0
  * Author: Angelo Cicchiello
  * Author URI: https://angelocicchiello.dev
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: auto-redirect-cleaner
+ * Domain Path: /languages
+ *
+ * @package AutoRedirectCleaner
  */
 
-if ( ! defined( 'ABSPATH' ) ) exit; // sicurezza
-
-// Definisci costanti
-define( 'ARC_PLUGIN_VERSION', '0.5.0' );
-define( 'ARC_REDIRECT_LOG_TABLE', 'arc_redirect_logs' ); // Nome della tabella per i log
-
-// Carica i file necessari
-require_once plugin_dir_path(__FILE__) . 'includes/class-arc-db.php'; // Nuova classe per il DB
-require_once plugin_dir_path(__FILE__) . 'includes/class-arc-admin.php';
-require_once plugin_dir_path(__FILE__) . 'includes/class-arc-logger.php';
-require_once plugin_dir_path(__FILE__) . 'includes/class-arc-analyzer.php';
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 
 /**
- * Funzione di attivazione del plugin.
- * Crea la tabella del database per i log dei redirect.
+ * Returns the plugin version from the plugin header.
+ *
+ * The header is the single source of truth, so the version does not need to be
+ * kept in sync in multiple places.
+ *
+ * @return string
+ */
+function arc_get_plugin_version() {
+	static $version = null;
+
+	if ( null === $version ) {
+		$version = '0.0.0';
+
+		if ( function_exists( 'get_file_data' ) ) {
+			$data = get_file_data(
+				ARC_PLUGIN_FILE,
+				array(
+					'Version' => 'Version',
+				)
+			);
+
+			if ( ! empty( $data['Version'] ) ) {
+				$version = $data['Version'];
+			}
+		}
+	}
+
+	return $version;
+}
+
+if ( ! defined( 'ARC_PLUGIN_FILE' ) ) {
+	define( 'ARC_PLUGIN_FILE', __FILE__ );
+}
+
+if ( ! defined( 'ARC_PLUGIN_VERSION' ) ) {
+	define( 'ARC_PLUGIN_VERSION', arc_get_plugin_version() );
+}
+
+/**
+ * Database schema version.
+ *
+ * Bump this only when the database schema changes. It is intentionally
+ * independent from the plugin version so that dbDelta does not run on every
+ * plugin release.
+ */
+if ( ! defined( 'ARC_DB_VERSION' ) ) {
+	define( 'ARC_DB_VERSION', '1' );
+}
+
+if ( ! defined( 'ARC_REDIRECT_LOG_TABLE' ) ) {
+	define( 'ARC_REDIRECT_LOG_TABLE', 'arc_redirect_logs' );
+}
+
+// Load the plugin classes.
+require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-db.php';
+require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-admin.php';
+require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-logger.php';
+require_once plugin_dir_path( ARC_PLUGIN_FILE ) . 'includes/class-arc-analyzer.php';
+
+/**
+ * Runs on plugin activation.
+ *
+ * Creates the redirect log table and stores the schema version.
  */
 function arc_activate() {
-    ARC_DB::init(); // Inizializza il nome della tabella
-    ARC_DB::create_log_table();
+	ARC_DB::init();
+	ARC_DB::create_log_table();
+
+	update_option( 'arc_db_version', ARC_DB_VERSION );
 }
-register_activation_hook( __FILE__, 'arc_activate' );
+register_activation_hook( ARC_PLUGIN_FILE, 'arc_activate' );
 
 /**
- * Funzione di disinstallazione del plugin.
- * Elimina la tabella del database per i log dei redirect.
+ * Runs on plugin uninstall.
+ *
+ * Drops the redirect log table.
  */
 function arc_uninstall() {
-    ARC_DB::init(); // Inizializza il nome della tabella
-    ARC_DB::drop_log_table();
-}
-register_uninstall_hook( __FILE__, 'arc_uninstall' );
+	ARC_DB::init();
+	ARC_DB::drop_log_table();
 
-// Inizializza plugin
+	delete_option( 'arc_db_version' );
+}
+register_uninstall_hook( ARC_PLUGIN_FILE, 'arc_uninstall' );
+
+/**
+ * Initializes the plugin.
+ */
 function arc_init() {
-    ARC_DB::init(); // Inizializza il nome della tabella per tutte le classi
+	ARC_DB::init();
 
-    // Upgrade schema DB se necessario
-    if ( get_option( 'arc_db_version' ) !== ARC_PLUGIN_VERSION ) {
-        ARC_DB::create_log_table();
-        update_option( 'arc_db_version', ARC_PLUGIN_VERSION );
-    }
+	// Run the schema upgrade routine when the stored version is outdated.
+	if ( get_option( 'arc_db_version' ) !== ARC_DB_VERSION ) {
+		ARC_DB::create_log_table();
+		update_option( 'arc_db_version', ARC_DB_VERSION );
+	}
 
-    // Text domain
-    load_plugin_textdomain( 'auto-redirect-cleaner', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	load_plugin_textdomain( 'auto-redirect-cleaner', false, dirname( plugin_basename( ARC_PLUGIN_FILE ) ) . '/languages' );
 
-    new ARC_Admin(); // ARC_Admin ora crea la sua istanza di ARC_Analyzer
-    new ARC_Logger();
-    // Rimosso: new ARC_Analyzer(); // Non è più necessario qui
+	new ARC_Admin();
+	new ARC_Logger();
 }
-add_action('plugins_loaded', 'arc_init');
+add_action( 'plugins_loaded', 'arc_init' );

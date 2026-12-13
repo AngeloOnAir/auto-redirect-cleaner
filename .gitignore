@@ -2,3 +2,10 @@
 Thumbs.db
 *.log
 
+# Composer / tooling
+/vendor/
+composer.phar
+.phpunit.result.cache
+
+# Build artifacts
+*.zip

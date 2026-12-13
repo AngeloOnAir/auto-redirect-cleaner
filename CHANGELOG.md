@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- GPL-2.0 license file and complete plugin header (License, License URI, Text Domain, Domain Path, Plugin URI).
+- Composer tooling with WordPress Coding Standards, PHPCompatibilityWP and PHPUnit.
+- Coding standards configuration, with temporary per-file suppressions for the legacy classes, to be removed as each class is refactored.
+- `ARC_DB_VERSION` constant, independent from the plugin version.
+- `ARC_PLUGIN_FILE` constant.
+
+### Changed
+- Plugin version is now read from the plugin header (single source of truth).
+- Minimum requirements raised to WordPress 6.5 and PHP 7.4.
+- Activation now stores the database schema version.
+- Uninstall now removes the `arc_db_version` option.
+- Source files reformatted according to the WordPress Coding Standards (tabs, spacing, array syntax).
+
+### Removed
+- Dead code: `ARC_DB::get_last_access_time_for_url()`, `ARC_Analyzer::get_logged_redirects()`, the unused `ARC_Analyzer` constructor and the unused `$unused_urls` variable.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

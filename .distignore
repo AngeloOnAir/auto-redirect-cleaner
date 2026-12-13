@@ -1,0 +1,18 @@
+# Files and folders excluded from the release archive.
+.git
+.github
+.gitignore
+.gitattributes
+.distignore
+.editorconfig
+composer.json
+composer.lock
+phpcs.xml.dist
+phpunit.xml.dist
+phpunit.xml
+tests
+vendor
+node_modules
+package.json
+package-lock.json
+*.zip

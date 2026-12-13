@@ -1,0 +1,28 @@
+{
+    "name": "angelocicchiello/auto-redirect-cleaner",
+    "description": "WordPress plugin that analyzes and optimizes the redirects managed by Rank Math.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpunit/phpunit": "^9.6",
+        "wp-coding-standards/wpcs": "^3.1",
+        "yoast/phpunit-polyfills": "^2.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "phpcs": "phpcs",
+        "phpcs:debt": "phpcs --ignore-annotations --report=summary",
+        "phpcbf": "phpcbf",
+        "test": "phpunit"
+    }
+}

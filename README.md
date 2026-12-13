@@ -6,8 +6,8 @@ It integrates natively with Rank Math through internal hooks to record every red
 
 ## Requirements
 
-- WordPress 6.0+
-- PHP 7.0+
+- WordPress 6.5+
+- PHP 7.4+
 - Rank Math SEO (required plugin)
 
 ## Installation
@@ -17,9 +17,46 @@ It integrates natively with Rank Math through internal hooks to record every red
 3. Activate the plugin through the WordPress "Plugins" screen.
 4. Configure from the "Redirect Cleaner" menu in the WordPress admin.
 
+## Data and privacy
+
+Redirect hits are stored in a dedicated database table (`{prefix}arc_redirect_logs`).
+Each record contains the requested URL, the destination URL, the HTTP status code, the
+timestamp, the user agent and the referrer. No IP addresses are stored.
+
+Logged data is kept according to the retention setting (90 days by default).
+The table is removed on uninstall.
+
+## Development
+
+The plugin has no runtime dependencies. Development tooling is installed with Composer:
+
+```bash
+composer install
+```
+
+Available scripts:
+
+| Command | Description |
+| --- | --- |
+| `composer phpcs` | Coding standards check. |
+| `composer phpcs:debt` | Shows every violation, including the temporary suppressions. |
+| `composer phpcbf` | Auto-fixes coding standards violations. |
+| `composer test` | Runs the PHPUnit test suite. |
+
+The legacy classes still carry file-level `phpcs:disable` annotations for the
+sniffs that will be addressed by the 1.0 refactor. `composer phpcs:debt` ignores
+those annotations and reports the full, unfiltered list.
+
+The plugin targets WordPress 6.5+ and PHP 7.4+. The coding standards are checked
+against the `WordPress` ruleset plus `PHPCompatibilityWP` for PHP 7.4.
+
 ## Status
 
-Stable (0.5.0). Feedback and issues are welcome.
+1.0 in development (current release: 0.5.0). Feedback and issues are welcome.
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 ## Author
 

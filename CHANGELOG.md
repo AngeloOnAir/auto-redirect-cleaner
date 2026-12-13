@@ -24,6 +24,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Settings API options for the log retention window (`arc_retention_days`, 90 days by default, `0` keeps logs forever) and bot logging (`arc_log_bots`).
 - Daily scheduled maintenance (`arc_daily_maintenance`) that purges expired log entries, also triggered when the retention setting changes.
 - Network-wide activation, deactivation and new-site handling for the scheduled job.
+- Settings screen with the retention window and bot logging options.
+- Dedicated `assets/admin.css` and `assets/admin.js`, enqueued only on the plugin screens.
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
@@ -31,6 +33,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Activation now stores the database schema version and handles network activation.
 - Uninstall removes the `arc_db_version` option, the backfill options and the settings.
 - Source files reformatted according to the WordPress Coding Standards (tabs, spacing, array syntax).
+- The admin screens are fully translatable, escape every output, verify nonces and capabilities, and redirect with `wp_safe_redirect()`.
+- CSV export streams the log in batches, adds a UTF-8 BOM and neutralizes spreadsheet formula injection.
+- Admin notices replace the previous inline status messages, and the log page size is now 25 rows.
+- Dashboard and log dates are converted from UTC to the site timezone before display.
 - Log timestamps are now stored in UTC and compared against `UTC_TIMESTAMP()`.
 - Log inserts truncate URLs and user agents to the column length and always populate the normalized path.
 - Query ordering uses an explicit allow-list instead of `sanitize_sql_orderby()`.

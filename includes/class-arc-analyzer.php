@@ -105,6 +105,12 @@ class ARC_Analyzer {
 		foreach ( $redirects as $redirect ) {
 			$matches = $this->find_matches( $redirect, $last_access_map );
 
+			$redirect->matched_paths = array_keys( $matches );
+
+			if ( ! empty( $matches ) ) {
+				$redirect->last_access_plugin = (string) max( $matches );
+			}
+
 			foreach ( $matches as $path => $accessed_at ) {
 				$last_access_times[ $path ] = $accessed_at;
 			}
@@ -233,17 +239,19 @@ class ARC_Analyzer {
 		$paths_from = array_values( array_unique( $paths_from ) );
 
 		return (object) array(
-			'id'            => isset( $row['id'] ) ? (int) $row['id'] : 0,
-			'sources'       => $sources,
-			'url_from'      => empty( $urls_from ) ? '' : $urls_from[0],
-			'urls_from'     => $urls_from,
-			'paths_from'    => $paths_from,
-			'url_to'        => isset( $row['url_to'] ) ? (string) $row['url_to'] : '',
-			'type'          => isset( $row['header_code'] ) ? (int) $row['header_code'] : 0,
-			'status'        => isset( $row['status'] ) ? (string) $row['status'] : '',
-			'hits'          => isset( $row['hits'] ) ? (int) $row['hits'] : 0,
-			'last_accessed' => isset( $row['last_accessed'] ) ? (string) $row['last_accessed'] : '',
-			'created'       => isset( $row['created'] ) ? (string) $row['created'] : '',
+			'id'                 => isset( $row['id'] ) ? (int) $row['id'] : 0,
+			'sources'            => $sources,
+			'url_from'           => empty( $urls_from ) ? '' : $urls_from[0],
+			'urls_from'          => $urls_from,
+			'paths_from'         => $paths_from,
+			'url_to'             => isset( $row['url_to'] ) ? (string) $row['url_to'] : '',
+			'type'               => isset( $row['header_code'] ) ? (int) $row['header_code'] : 0,
+			'status'             => isset( $row['status'] ) ? (string) $row['status'] : '',
+			'hits'               => isset( $row['hits'] ) ? (int) $row['hits'] : 0,
+			'last_accessed'      => isset( $row['last_accessed'] ) ? (string) $row['last_accessed'] : '',
+			'created'            => isset( $row['created'] ) ? (string) $row['created'] : '',
+			'matched_paths'      => array(),
+			'last_access_plugin' => '',
 		);
 	}
 

@@ -15,6 +15,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Table creation for every site on network activation and for newly initialized multisite sites.
 - Database helpers: `get_last_access_map()`, `get_path_stats()`, `get_logs_batch()`, `delete_many()` and `purge_older_than()`.
 - Self-healing table check on admin requests.
+- Redirect logging now relies only on the documented `rank_math/redirection/add_query_string` filter plus `wp_redirect`, removing false positives from the undocumented `redirection_match` filter.
+- `arc_after_log_redirect`, `arc_should_log_bots` and `arc_is_bot` extension hooks.
+- Optional bot filtering (`arc_log_bots` option, enabled by default to match Rank Math hit counting).
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
@@ -27,6 +30,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Query ordering uses an explicit allow-list instead of `sanitize_sql_orderby()`.
 - `ARC_Analyzer::normalize_path()` now delegates to the database layer, so there is a single normalization implementation.
 - Existing rows keep their original timestamps; the path backfill runs in small batches and continues via a scheduled event.
+- The logger only records 3xx responses, resets its state on every request and sanitizes host, request URI, user agent and referrer before storing them.
+- 410/451 responses are not recorded as redirect hits, because Rank Math returns them before the redirect filter runs.
 
 ### Fixed
 - Schema no longer relies on `datetime DEFAULT CURRENT_TIMESTAMP` (unsupported before MySQL 5.6.5).
@@ -34,6 +39,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - Dead code: `ARC_DB::get_last_access_time_for_url()`, `ARC_Analyzer::get_logged_redirects()`, the unused `ARC_Analyzer` constructor and the unused `$unused_urls` variable.
+- The `rank_math/redirection/redirection_match` hook, which also fires for redirects that do not match.
 
 ## [0.5.0] - 2026-11-29
 

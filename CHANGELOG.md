@@ -3,7 +3,7 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-14
 
 ### Added
 - GPL-2.0 license file and complete plugin header (License, License URI, Text Domain, Domain Path, Plugin URI).

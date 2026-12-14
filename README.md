@@ -97,7 +97,7 @@ request:
 
 ## Status
 
-1.0 in development (current release: 0.5.0). Feedback and issues are welcome.
+1.0.0 is the first stable release. Feedback and issues are welcome.
 
 ## License
 

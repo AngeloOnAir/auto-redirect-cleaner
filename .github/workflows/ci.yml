@@ -78,3 +78,38 @@ jobs:
         run: |
           sed -i '/^"POT-Creation-Date:/d' languages/auto-redirect-cleaner.pot /tmp/auto-redirect-cleaner.pot
           diff -u languages/auto-redirect-cleaner.pot /tmp/auto-redirect-cleaner.pot
+
+  tests:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Start the WordPress test environment
+        run: npx wp-env start
+
+      - name: Run PHPUnit
+        run: npm test
+
+      - name: Stop the WordPress test environment
+        if: always()
+        run: npx wp-env stop

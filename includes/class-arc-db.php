@@ -441,10 +441,17 @@ class ARC_DB {
 	 * @return string
 	 */
 	public static function normalize_path( $url ) {
-		$path = wp_parse_url( (string) $url, PHP_URL_PATH );
+		$url  = (string) $url;
+		$path = wp_parse_url( $url, PHP_URL_PATH );
 
 		if ( ! is_string( $path ) || '' === $path ) {
-			$path = (string) $url;
+			// URLs without a path (for example "https://example.com?x=1")
+			// point to the site root, not to the raw input string.
+			$is_absolute = false !== strpos( $url, '://' );
+			$is_query    = 0 === strpos( $url, '?' );
+			$is_fragment = 0 === strpos( $url, '#' );
+
+			$path = ( $is_absolute || $is_query || $is_fragment ) ? '/' : $url;
 		}
 
 		return trailingslashit( '/' . ltrim( $path, '/' ) );

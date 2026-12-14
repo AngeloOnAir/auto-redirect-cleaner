@@ -27,7 +27,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Settings screen with the retention window and bot logging options.
 - Dedicated `assets/admin.css` and `assets/admin.js`, enqueued only on the plugin screens.
 - Translation template (`languages/auto-redirect-cleaner.pot`) with the GitHub issue tracker as the bug-report address.
-- GitHub Actions CI: PHP lint matrix (7.4–8.3), PHPCS and a check that the POT file is up to date.
+- GitHub Actions CI: PHP lint matrix (7.4—8.3), PHPCS and a check that the POT file is up to date.
+- Integration test suite on the WordPress test suite (database schema, migrations, logger, analyzer, settings, activation and uninstall), run through `wp-env` with PHPUnit.
+- `tests` CI job that starts the `wp-env` test environment and runs the PHPUnit suite.
+- npm tooling (`@wordpress/env`, `.wp-env.json`, `phpunit.xml.dist`) for the local test environment.
 
 ### Changed
 - Plugin version is now read from the plugin header (single source of truth).
@@ -57,6 +60,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The `old_url` index prefix no longer risks exceeding the 767-byte limit on older MySQL/InnoDB versions.
 - Homepage redirect detection now handles relative targets, query strings and trailing slashes.
 - Plugin last-access dates are converted from UTC before display, instead of being shown as raw UTC.
+- Saving the retention setting for the first time now purges expired logs immediately (`update_option()` delegates to `add_option()` when the option is missing).
+- Checkbox settings are stored as `1`/`0`, so disabling bot logging works even when the option has never been saved.
+- The request host is sanitized with an allowlist regex, avoiding HTML entities leaking into logged URLs.
 
 ### Removed
 - Dead code: `ARC_DB::get_last_access_time_for_url()`, `ARC_Analyzer::get_logged_redirects()`, the unused `ARC_Analyzer` constructor and the unused `$unused_urls` variable.

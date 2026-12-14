@@ -62,7 +62,10 @@ class ARC_Settings {
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( self::CRON_HOOK, array( __CLASS__, 'run_maintenance' ) );
+		// update_option() delegates to add_option() when the option is missing,
+		// so the first save needs the dynamic "add_option_" hook as well.
 		add_action( 'update_option_' . self::OPTION_RETENTION, array( __CLASS__, 'purge_logs' ), 10, 0 );
+		add_action( 'add_option_' . self::OPTION_RETENTION, array( __CLASS__, 'purge_logs' ), 10, 0 );
 
 		self::schedule_maintenance();
 	}
@@ -135,11 +138,15 @@ class ARC_Settings {
 	/**
 	 * Sanitizes a checkbox-like setting.
 	 *
+	 * Stored as 1/0 instead of true/false: update_option() treats a missing
+	 * option as false, so storing false would be a no-op for the first save
+	 * and the option default would win.
+	 *
 	 * @param mixed $value Raw value.
-	 * @return bool
+	 * @return int
 	 */
 	public static function sanitize_boolean( $value ) {
-		return (bool) filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+		return filter_var( $value, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0;
 	}
 
 	/**

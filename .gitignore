@@ -4,6 +4,7 @@ Thumbs.db
 
 # Composer / tooling
 /vendor/
+/node_modules/
 composer.phar
 .phpunit.result.cache
 

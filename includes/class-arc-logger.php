@@ -183,8 +183,9 @@ class ARC_Logger {
 	 * @return string
 	 */
 	private function get_request_host() {
-		$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
-		$host = (string) preg_replace( '/[^a-zA-Z0-9.\-:\[\]]/', '', $host );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by the allowlist regex below.
+		$host = isset( $_SERVER['HTTP_HOST'] ) ? wp_unslash( $_SERVER['HTTP_HOST'] ) : '';
+		$host = (string) preg_replace( '/[^a-zA-Z0-9.\-:\[\]]/', '', (string) $host );
 
 		if ( '' === $host ) {
 			$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );

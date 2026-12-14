@@ -10,6 +10,7 @@ composer.lock
 phpcs.xml.dist
 phpunit.xml.dist
 phpunit.xml
+.wp-env.json
 tests
 vendor
 node_modules
